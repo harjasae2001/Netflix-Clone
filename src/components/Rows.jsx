@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import axios from "./axios";
 import "./Row.css";
 import Youtube from "react-youtube";
-import movieTrailer from "movie-trailer";
+import { trailerId, videoRequest } from "./trailer";
 const base_url = "https://image.tmdb.org/t/p/original/";
 const Rows = ({ title, fetchUrl, isLargeRow }) => {
   const [movies, setMovies] = useState([]);
@@ -26,16 +26,18 @@ const Rows = ({ title, fetchUrl, isLargeRow }) => {
       autoplay: 1,
     },
   };
-  const handleClick = (movie) => {
+  const handleClick = async (movie) => {
     if (trailerUrl) {
-      setTrailerUrl(" ");
-    } else {
-      movieTrailer(movie?.name || " ")
-        .then((url) => {
-          const urlparams = new URLSearchParams(new URL(url).search);
-          setTrailerUrl(urlparams.get("v"));
-        })
-        .catch((error) => console.log(error));
+      setTrailerUrl("");
+      return;
+    }
+    const request = videoRequest(movie, fetchUrl);
+    if (!request) return;
+    try {
+      const { data } = await axios.get(request.url, { params: request.params });
+      setTrailerUrl(trailerId(data.results));
+    } catch {
+      setTrailerUrl("");
     }
   };
   return (
