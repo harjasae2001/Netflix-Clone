@@ -1,25 +1,21 @@
 import React, { useEffect, useState } from "react";
-import axios from "./axios";
+import { fetchMedia } from "./axios";
 import requests from "./request";
 import "./Banner.css";
 const Banner = () => {
   const [movie, setMovie] = useState([]);
 
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
-    async function getMovie() {
-      const request = await axios.get(requests.fetchNetflixOriginals);
-      // console.log(request);
-      setMovie(
-        request.data.results[
-          Math.floor(Math.random() * request.data.results.length - 1)
-        ]
-      );
-
-      return request;
-    }
-    getMovie();
+    const controller = new AbortController();
+    fetchMedia(requests.fetchNetflixOriginals, controller.signal)
+      .then(({ data }) => setMovie(data.results[Math.floor(Math.random() * data.results.length)]))
+      .catch(() => {
+        if (!controller.signal.aborted) setUnavailable(true);
+      });
+    return () => controller.abort();
   }, []);
-  // console.log(movie);
+  if (unavailable) return <p role="status">Featured titles are unavailable.</p>;
 
   function truncate(str, n) {
     return str?.length > n ? str.substr(0, n - 1) + "..." : str;

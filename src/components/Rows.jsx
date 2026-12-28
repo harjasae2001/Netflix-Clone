@@ -1,6 +1,6 @@
 import React from "react";
 import { useState, useEffect } from "react";
-import axios from "./axios";
+import { fetchMedia } from "./axios";
 import "./Row.css";
 import Youtube from "react-youtube";
 import { trailerId, videoRequest } from "./trailer";
@@ -8,16 +8,19 @@ const base_url = "https://image.tmdb.org/t/p/original/";
 const Rows = ({ title, fetchUrl, isLargeRow }) => {
   const [movies, setMovies] = useState([]);
   const [trailerUrl, setTrailerUrl] = useState("");
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
-    async function fetchMovies() {
-      const requests = await axios.get(fetchUrl);
-      // console.log(requests);
-      setMovies(requests.data.results);
-      return requests;
-    }
-    fetchMovies();
+    const controller = new AbortController();
+    setUnavailable(false);
+    fetchMedia(fetchUrl, controller.signal)
+      .then(({ data }) => setMovies(data.results))
+      .catch(() => {
+        if (!controller.signal.aborted) setUnavailable(true);
+      });
+    return () => controller.abort();
   }, [fetchUrl]);
-  // console.log(movies);
+
+  if (unavailable) return <p role="status">{title} is unavailable.</p>;
 
   const opts = {
     height: "390",
@@ -31,10 +34,10 @@ const Rows = ({ title, fetchUrl, isLargeRow }) => {
       setTrailerUrl("");
       return;
     }
-    const request = videoRequest(movie, fetchUrl);
+    const request = videoRequest(movie);
     if (!request) return;
     try {
-      const { data } = await axios.get(request.url, { params: request.params });
+      const { data } = await fetchMedia(request);
       setTrailerUrl(trailerId(data.results));
     } catch {
       setTrailerUrl("");

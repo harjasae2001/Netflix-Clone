@@ -1,14 +1,9 @@
-// Use the same TMDB credentials as the row, without forwarding discovery filters.
-export function videoRequest(movie, rowUrl) {
+export function videoRequest(movie) {
   const kind = movie.media_type ?? (movie.title ? "movie" : "tv");
-  if (!["tv", "movie"].includes(kind) || !Number.isSafeInteger(movie.id)) {
+  if (!["tv", "movie"].includes(kind) || !Number.isSafeInteger(movie.id) || movie.id <= 0) {
     return null;
   }
-  const query = new URLSearchParams(rowUrl.split("?")[1]);
-  return {
-    url: `/${kind}/${movie.id}/videos`,
-    params: { api_key: query.get("api_key") },
-  };
+  return { kind, id: movie.id };
 }
 
 export function trailerId(videos = []) {
