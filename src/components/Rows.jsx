@@ -1,17 +1,36 @@
-import React from "react";
 import { useState, useEffect } from "react";
 import { fetchMedia } from "./axios";
+import Artwork from "./Artwork";
+import { mediaKey, titleOf } from "./catalog";
 import "./Row.css";
-import Youtube from "react-youtube";
-import { trailerId, videoRequest } from "./trailer";
-const base_url = "https://image.tmdb.org/t/p/original/";
-const Rows = ({ title, fetchUrl, isLargeRow }) => {
+
+export function MediaRow({ title, movies, isLargeRow, onPlay, onRemove }) {
+  return (
+    <section className="row" aria-label={title}>
+      <h2>{title}</h2>
+      <div className="row__posters">
+        {movies.map(movie => (
+          <div className={isLargeRow ? "card card--poster" : "card"} key={mediaKey(movie)}>
+            <button className="card__play" aria-label={"Play trailer for " + titleOf(movie)}
+              onClick={() => onPlay(movie)}>
+              <Artwork movie={movie} format={isLargeRow ? "poster" : "landscape"} />
+            </button>
+            {onRemove && (
+              <button className="card__remove" onClick={() => onRemove(movie)}
+                aria-label={"Remove " + titleOf(movie) + " from My List"}>×</button>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function Rows({ fetchUrl, ...props }) {
   const [movies, setMovies] = useState([]);
-  const [trailerUrl, setTrailerUrl] = useState("");
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    setUnavailable(false);
     fetchMedia(fetchUrl, controller.signal)
       .then(({ data }) => setMovies(data.results))
       .catch(() => {
@@ -20,50 +39,6 @@ const Rows = ({ title, fetchUrl, isLargeRow }) => {
     return () => controller.abort();
   }, [fetchUrl]);
 
-  if (unavailable) return <p role="status">{title} is unavailable.</p>;
-
-  const opts = {
-    height: "390",
-    width: "100%",
-    playerVars: {
-      autoplay: 1,
-    },
-  };
-  const handleClick = async (movie) => {
-    if (trailerUrl) {
-      setTrailerUrl("");
-      return;
-    }
-    const request = videoRequest(movie);
-    if (!request) return;
-    try {
-      const { data } = await fetchMedia(request);
-      setTrailerUrl(trailerId(data.results));
-    } catch {
-      setTrailerUrl("");
-    }
-  };
-  return (
-    <div className="row">
-      <h2>{title}</h2>
-
-      {/* container */}
-      <div className="row__posters">
-        {movies.map((movie) => (
-          <img
-            className={`row__poster ${isLargeRow && "row__posterLarge"}`}
-            onClick={() => handleClick(movie)}
-            key={movie.id}
-            src={`${base_url}${
-              isLargeRow ? movie.poster_path : movie.backdrop_path
-            }`}
-            alt={movie.name}
-          />
-        ))}
-      </div>
-      {trailerUrl && <Youtube videoId={trailerUrl} opts={opts} />}
-    </div>
-  );
-};
-
-export default Rows;
+  if (unavailable) return <p role="status">{props.title} is unavailable.</p>;
+  return <MediaRow {...props} movies={movies} />;
+}
