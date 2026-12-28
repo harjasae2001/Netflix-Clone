@@ -2,31 +2,77 @@
   margin-left: 20px;
   color: white;
 }
+
 .row__posters {
   display: flex;
-  overflow-y: hidden;
-  overflow-x: scroll;
-  padding: 20px;
-}
-.row__posters::-webkit-scrollbar {
-  display: none;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 16px 20px 24px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #444 transparent;
 }
 
-.row__poster {
-  object-fit: contain;
+.card {
+  flex: 0 0 178px;
+  align-self: flex-start;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  transition: transform 200ms;
+}
+
+.card--poster {
+  flex-basis: 166px;
+  aspect-ratio: 2 / 3;
+}
+
+.card:hover, .card:focus-within { transform: scale(1.04); }
+.card:first-child { transform-origin: left; }
+.card:last-child { transform-origin: right; }
+
+.card__play, .artwork {
+  display: block;
   width: 100%;
-  max-height: 100px;
-  transition: transform 450ms;
-  margin-right: 10px;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
 }
 
-.row__poster:hover {
-  transform: scale(1.08);
+.card__play {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: #252525;
+  border: 0;
+  cursor: pointer;
 }
 
-.row__posterLarge {
-  max-height: 250px;
+.card__remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  background: #111d;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
 }
-.row__posterLarge:hover {
-  transform: scale(1.09);
+
+.artwork--illustrated {
+  box-sizing: border-box;
+  display: grid;
+  place-items: end center;
+  padding: 10px;
+  background:
+    linear-gradient(transparent 20%, #090913e6 95%),
+    url("/landscape.svg") center / cover,
+    linear-gradient(160deg, hsl(var(--hue) 50% 30%), hsl(calc(var(--hue) + 45) 80% 72%));
+  color: white;
+  text-shadow: 0 1px 4px black;
+  font: bold 16px/1.1 Georgia, serif;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }

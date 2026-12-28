@@ -3,11 +3,17 @@
 Use Node.js 22.12+ or 24 and run `npm ci` to install dependencies.
 
 - `npm start` starts Vite on http://localhost:3000.
-- `npm test` runs the trailer selection tests with Node's test runner.
+- `npm test` runs the catalog, trailer and API tests with Node's test runner.
 - `npm run build` writes production assets to `build/`.
 - `npm run preview` serves the production build locally.
 
 The app loads titles and trailer metadata from TMDB and plays available YouTube trailers.
+
+Use **Play** or select a card to open its trailer. Press Escape or use the
+close button to dismiss it. **My List** saves titles in this browser on this
+device. Select the same button again or use the × on a saved card to remove it.
+If an image is unavailable, cards try the alternate TMDB artwork and then
+display an illustrated title card.
 
 ## API configuration
 
