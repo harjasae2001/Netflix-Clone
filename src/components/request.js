@@ -1,13 +1,11 @@
-const API_KEY = "d2076099b18f0e9160ad3ed04e74329b";
-
 const requests = {
-  fetchTrending: `trending/all/week?api_key=${API_KEY}&language=en-US`,
-  fetchNetflixOriginals: `/discover/tv?api_key=${API_KEY}&with_networks=213`,
-  fetchTopRated: `/movie/top_rated?api_key=${API_KEY}&language=en-US`,
-  fetchActionMovies: `/discover/movie?api_key=${API_KEY}&with_genres=28`,
-  fetchComedyMovies: `/discover/movie?api_key=${API_KEY}&with_genres=35`,
-  fetchHorrorMovies: `/discover/movie?api_key=${API_KEY}&with_genres=27`,
-  fetchRomanceMovies: `/discover/movie?api_key=${API_KEY}&with_genres=10749`,
-  fetchDocumentaries: `/discover/movie?api_key=${API_KEY}&with_genres=99`,
+  fetchTrending: { list: "trending" },
+  fetchNetflixOriginals: { list: "originals" },
+  fetchTopRated: { list: "top-rated" },
+  fetchActionMovies: { list: "action" },
+  fetchComedyMovies: { list: "comedy" },
+  fetchHorrorMovies: { list: "horror" },
+  fetchRomanceMovies: { list: "romance" },
+  fetchDocumentaries: { list: "documentaries" },
 };
 export default requests;
